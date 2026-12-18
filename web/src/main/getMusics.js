@@ -734,7 +734,7 @@ export async function musics_initAsync() {
                         document.getElementById("export-progress-btn").disabled = true;
                         document.getElementById("export-progress-comment").innerHTML = "Your files are getting exported...";
                     } else {
-                        document.getElementById("export-progress-comment").innerHTML = `<a href="/data/export/${json.export.exportPath}">Get your file</a>`;
+                        document.getElementById("export-progress-comment").innerHTML = `<a href="${json.export.exportPath}">Get your file</a>`;
                     }
                 }
             });

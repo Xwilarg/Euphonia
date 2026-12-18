@@ -30,6 +30,9 @@ public class ExportManager
     public InstanceExportInfo? GetExportPath()
         => _export;
 
+    private string? CleanInvalidCharacters(string value)
+        => value == null ? null : string.Concat(value.Split(Path.GetInvalidFileNameChars()));
+
     public bool DownloadAllMusic(ILogger logger)
     {
         lock(_export)
@@ -69,11 +72,25 @@ public class ExportManager
                 using var zip = ZipFile.Open($"/data/export/{file}", ZipArchiveMode.Create);
                 foreach (var m in _export.InstanceInfo.Musics)
                 {
+                    string? artist = CleanInvalidCharacters(m.Artist);
+                    string songName = CleanInvalidCharacters(m.Name)!;
+
+                    string finalName;
+                    if (artist == null)
+                    {
+                        finalName = songName;
+                    }
+                    else
+                    {
+                        finalName = $"{artist} {songName}";
+                    }
+                    finalName += Path.GetExtension(m.Path);
                     if (!m.IsArchived && File.Exists($"/data/normalized/{m.Path}"))
                     {
-                        zip.CreateEntryFromFile($"/data/normalized/{m.Path}", m.Path);
+                        zip.CreateEntryFromFile($"/data/normalized/{m.Path}", finalName, CompressionLevel.NoCompression);
                     }
                 }
+                _export.LastFile = $"/data/export/{file}";
             }
             catch (Exception ex)
             {
@@ -84,7 +101,6 @@ public class ExportManager
                 lock (_export)
                 {
                     _export.IsBusy = ExportStatus.Ready;
-                    _export.LastFile = file;
                 }
             }
         });
